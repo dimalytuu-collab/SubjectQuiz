@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace SubjectQuiz.Questions;
 
 /// <summary>Спільна основа всіх запитань тесту.</summary>
@@ -43,6 +44,43 @@ public abstract class Question
         }
         return numbers.Count > 0;
     }
+/// <summary>Позначка різновиду: під нею запитання пишуть у файл.</summary>
+public abstract string Kind { get; }
 
+/// <summary>Записує власні дані різновиду до словника.</summary>
+public abstract void WriteData(IDictionary<string, string> data);
+
+/// <summary>Читає власні дані різновиду зі словника.</summary>
+public abstract void ReadData(IReadOnlyDictionary<string, string> data);
+
+// Допоміжні методи для різновидів. Роздільник ";" не може трапитися
+// всередині значення, інакше під час читання елементів стане більше.
+protected static string JoinValues(IEnumerable<string> values)
+{
+    var list = values.ToList();
+    foreach (var value in list)
+        if (value.Contains(';'))
+            throw new InvalidOperationException(
+                $"Значення «{value}» містить ';'.");
+    return string.Join(";", list);
+}
+
+protected static List<string> ReadValues(
+    IReadOnlyDictionary<string, string> data, string key) =>
+    data.TryGetValue(key, out var text)
+        ? text.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList()
+        : new List<string>();
+
+// Числа в файл пишуть лише за незмінними правилами, з однаковим записом
+// на будь-якій машині.
+protected static string JoinNumbers(IEnumerable<int> numbers) =>
+    string.Join(";", numbers.Select(n => n.ToString(CultureInfo.InvariantCulture)));
+
+protected static List<int> ReadNumbers(
+    IReadOnlyDictionary<string, string> data, string key) =>
+    ReadValues(data, key)
+        .Select(part => int.TryParse(part, NumberStyles.Integer,
+            CultureInfo.InvariantCulture, out var n) ? n : 0)
+        .ToList();
     public override string ToString() => $"#{Id} [{Topic}] {Text}";
 }

@@ -24,7 +24,8 @@ public class QuizSession
     public string OrderName => order.Name;
 
     /// <summary>Запитання в порядку, який задала стратегія.</summary>
-    public List<Question> Questions() => order.Order(storage.Load());
+    public async Task<List<Question>> QuestionsAsync() =>
+        order.Order(await storage.LoadAsync());
 
     /// <summary>Зараховує спробу й повертає отримані бали.</summary>
     public int Answer(Question question, string attempt)

@@ -13,7 +13,19 @@ public class SingleChoiceQuestion : Question
     public string this[int number] => Options[number - 1];
 
     public SingleChoiceQuestion() { }
+public override string Kind => "single";
 
+public override void WriteData(IDictionary<string, string> data)
+{
+    data["options"] = JoinValues(Options);
+    data["correct"] = JoinNumbers(new[] { CorrectNumber });
+}
+
+public override void ReadData(IReadOnlyDictionary<string, string> data)
+{
+    Options = ReadValues(data, "options");
+    CorrectNumber = ReadNumbers(data, "correct").FirstOrDefault();
+}
     // Короткий конструктор.
     public SingleChoiceQuestion(int id, string text, int correctNumber,
         params string[] options)

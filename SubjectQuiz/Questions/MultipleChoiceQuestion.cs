@@ -23,7 +23,19 @@ public class MultipleChoiceQuestion : Question
     {
         MaxPoints = maxPoints;
     }
+public override string Kind => "multiple";
 
+public override void WriteData(IDictionary<string, string> data)
+{
+    data["options"] = JoinValues(Options);
+    data["correct"] = JoinNumbers(CorrectNumbers);
+}
+
+public override void ReadData(IReadOnlyDictionary<string, string> data)
+{
+    Options = ReadValues(data, "options");
+    CorrectNumbers = ReadNumbers(data, "correct");
+}
     /// <summary>Будь-який зайвий варіант — 0 балів; інакше пропорційно знайденому.</summary>
     public override int Score(string attempt)
     {

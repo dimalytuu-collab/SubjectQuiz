@@ -2,10 +2,8 @@ using SubjectQuiz.Questions;
 
 namespace SubjectQuiz.Storage;
 
-public class SampleQuestionStorage : IQuestionStorage
+public class SampleQuestionStorage
 {
-    public List<Question> Load() => Questions();
-
     /// <summary>Зразкові записи. Статичний метод: вони знадобляться
     /// й тому, хто до сховища не звертається.</summary>
     public static List<Question> Questions() => new()

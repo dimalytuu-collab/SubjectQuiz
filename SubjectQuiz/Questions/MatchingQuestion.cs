@@ -42,7 +42,21 @@ public class MatchingQuestion : Question
                 matched++;
         return MaxPoints * matched / Left.Count;
     }
+public override string Kind => "matching";
 
+public override void WriteData(IDictionary<string, string> data)
+{
+    data["left"] = JoinValues(Left);
+    data["right"] = JoinValues(Right);
+    data["matches"] = JoinNumbers(CorrectMatches);
+}
+
+public override void ReadData(IReadOnlyDictionary<string, string> data)
+{
+    Left = ReadValues(data, "left");
+    Right = ReadValues(data, "right");
+    CorrectMatches = ReadNumbers(data, "matches");
+}
     public override string CorrectAnswer =>
         string.Join(", ", CorrectMatches.Select((m, i) => $"{i + 1}-{m}"));
 
