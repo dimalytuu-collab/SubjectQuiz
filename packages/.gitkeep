@@ -1,3 +1,0 @@
-New-Item -ItemType Directory packages
-New-Item packages/.gitkeep -ItemType File
-dotnet pack SubjectQuiz.Core -c Release -o ./packages
