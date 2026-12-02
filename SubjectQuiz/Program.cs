@@ -1,30 +1,18 @@
 ﻿using SubjectQuiz.Questions;
+using SubjectQuiz.Review;
 using SubjectQuiz.Session;
+using SubjectQuiz.Storage;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Тест із предмета");
 
-var questions = new List<Question>
-{
-    new SingleChoiceQuestion(1, "Яка команда створює репозиторій Git?", 2,
-        "git start", "git init", "git new", "git create")
-        { Topic = "Git" },
-    new MultipleChoiceQuestion(2, "Які з цих типів C# цілочисельні?", 2,
-        new[] { 1, 3 }, "int", "string", "long", "bool")
-        { Topic = "C#" },
-    new MatchingQuestion(3, "Зіставте тип і його призначення", 3,
-        new[] { "int", "string", "bool" },
-        new[] { "Текст", "Логічне значення", "Ціле число" },
-        new[] { 3, 1, 2 })
-        { Topic = "C#" },
-    new SingleChoiceQuestion(4, "Як називається набір для розробки на .NET?", 2,
-        "Runtime", "SDK", "IDE")
-        { Topic = ".NET" }
-};
+// Тут і тільки тут вирішують, з чого складається тест.
+IQuestionStorage storage = new SampleQuestionStorage();
+IQuestionOrder order = new SequentialOrder();
+var session = new QuizSession(storage, order);
 
-Console.WriteLine($"Запитань у тесті: {questions.Count}.");
-
-var summary = new QuizSummary(0, 0, 0);
+var questions = session.Questions();
+Console.WriteLine($"Запитань: {questions.Count}, порядок: {session.OrderName}.");
 
 foreach (var question in questions)
 {
@@ -35,15 +23,21 @@ foreach (var question in questions)
     Console.Write($"{question.Prompt}: ");
     var attempt = Console.ReadLine() ?? "";
 
-    var points = question.Score(attempt);
-    summary += (points, question.MaxPoints);
-
+    var points = session.Answer(question, attempt);
     Console.WriteLine(points == question.MaxPoints
         ? $"Правильно. Бали: {points}."
         : $"Бали: {points} з {question.MaxPoints}. Правильна відповідь: {question.CorrectAnswer}");
 }
 
+var summary = session.Summary;
 Console.WriteLine();
 Console.WriteLine(
     $"Підсумок: {summary.Points} з {summary.MaxPoints} балів " +
     $"({summary.Percent:F0}%), запитань: {summary.Asked}.");
+
+if (session.NeedAttention.Count > 0)
+{
+    Console.WriteLine("Повторити варто:");
+    foreach (var question in session.NeedAttention)
+        Console.WriteLine($"  {question.Text}");
+}

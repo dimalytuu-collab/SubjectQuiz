@@ -38,3 +38,4 @@
 | Порядок перебору | IReviewStrategy | IQuestionOrder |
 | Підсумок | SessionSummary | QuizSummary |
 | Різновид 4 (ЛР 8) | TrueFalseCard | TrueFalseQuestion |
+- ЛР 4: інтерфейси `IQuestionStorage` та `IQuestionOrder`, ядро `QuizSession`, які не залежать від консолі.
