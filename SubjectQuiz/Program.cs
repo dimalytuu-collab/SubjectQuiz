@@ -1,45 +1,49 @@
-﻿using System.Text;
-using SubjectQuiz.Questions;
+﻿using SubjectQuiz.Questions;
+using SubjectQuiz.Session;
 
-Console.OutputEncoding = Encoding.UTF8;
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Тест із предмета");
 
 var questions = new List<Question>
 {
-    new Question(1, "Скільки бітів у байті?", "8") { Topic = "Інформатика" },
-    new Question(2, "Яка команда створює репозиторій Git?", "git init", 2)
+    new SingleChoiceQuestion(1, "Яка команда створює репозиторій Git?", 2,
+        "git start", "git init", "git new", "git create")
         { Topic = "Git" },
-    new Question(3, "Як називається набір для розробки на .NET?", "SDK")
-        { Topic = ".NET" },
-    new Question(4, "Яка мова програмування є основною в цьому курсі?", "C#")
+    new MultipleChoiceQuestion(2, "Які з цих типів C# цілочисельні?", 2,
+        new[] { 1, 3 }, "int", "string", "long", "bool")
+        { Topic = "C#" },
+    new MatchingQuestion(3, "Зіставте тип і його призначення", 3,
+        new[] { "int", "string", "bool" },
+        new[] { "Текст", "Логічне значення", "Ціле число" },
+        new[] { 3, 1, 2 })
+        { Topic = "C#" },
+    new SingleChoiceQuestion(4, "Як називається набір для розробки на .NET?", 2,
+        "Runtime", "SDK", "IDE")
         { Topic = ".NET" }
 };
 
 Console.WriteLine($"Запитань у тесті: {questions.Count}.");
 
-var list = new StringBuilder();
-foreach (var question in questions)
-    list.AppendLine($"  {question}");
-Console.Write(list.ToString());
-
-int total = 0;
-int max = 0;
+var summary = new QuizSummary(0, 0, 0);
 
 foreach (var question in questions)
 {
     Console.WriteLine();
-    Console.WriteLine(question.Text);
-    Console.Write("Ваша відповідь: ");
+    Console.WriteLine($"{question.Text} (балів: {question.MaxPoints})");
+    if (question.Details != "")
+        Console.WriteLine(question.Details);
+    Console.Write($"{question.Prompt}: ");
     var attempt = Console.ReadLine() ?? "";
 
-    int points = question.Score(attempt);
-    total += points;
-    max += question.MaxPoints;
+    var points = question.Score(attempt);
+    summary += (points, question.MaxPoints);
 
-    Console.WriteLine(points > 0
+    Console.WriteLine(points == question.MaxPoints
         ? $"Правильно. Бали: {points}."
-        : $"Ні. Правильна відповідь: {question.CorrectAnswer}");
+        : $"Бали: {points} з {question.MaxPoints}. Правильна відповідь: {question.CorrectAnswer}");
 }
 
 Console.WriteLine();
-Console.WriteLine($"Підсумок: {total} з {max}.");   
+Console.WriteLine(
+    $"Підсумок: {summary.Points} з {summary.MaxPoints} балів " +
+    $"({summary.Percent:F0}%), запитань: {summary.Asked}.");

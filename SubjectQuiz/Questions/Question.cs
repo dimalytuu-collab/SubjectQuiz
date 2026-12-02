@@ -1,29 +1,48 @@
 namespace SubjectQuiz.Questions;
 
-/// <summary>Одне запитання тесту: текст, правильна відповідь і бали.</summary>
-public class Question
+/// <summary>Спільна основа всіх запитань тесту.</summary>
+public abstract class Question
 {
     public int Id { get; set; }
     public string Text { get; set; } = "";
-    public string CorrectAnswer { get; set; } = "";
     public string Topic { get; set; } = "Загальна";
     public int MaxPoints { get; set; } = 1;
 
-    public Question() { }
+    protected Question() { }
 
-    public Question(int id, string text, string correctAnswer, int maxPoints = 1)
+    protected Question(int id, string text, int maxPoints = 1)
     {
         Id = id;
         Text = text;
-        CorrectAnswer = correctAnswer;
         MaxPoints = maxPoints;
     }
 
-    public int Score(string attempt) =>
-        string.Equals(attempt.Trim(), CorrectAnswer.Trim(),
-            StringComparison.CurrentCultureIgnoreCase)
-            ? MaxPoints
-            : 0;
+    /// <summary>Скільки балів дає ця спроба. Кожен різновид — по-своєму.</summary>
+    public abstract int Score(string attempt);
+
+    /// <summary>Правильна відповідь текстом — для показу.</summary>
+    public abstract string CorrectAnswer { get; }
+
+    /// <summary>Підказка, як відповідати. Різновид може змінити.</summary>
+    public virtual string Prompt => "Ваша відповідь";
+
+    /// <summary>Додатковий текст під запитанням (наприклад, варіанти).</summary>
+    public virtual string Details => "";
+
+    /// <summary>Розбирає рядок на цілі числа: "1, 3" або "1 3".</summary>
+    protected static bool TryParseNumbers(string text, out List<int> numbers)
+    {
+        numbers = new List<int>();
+        var parts = text.Split(new[] { ',', ';', ' ' },
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (var part in parts)
+        {
+            if (!int.TryParse(part, out var number))
+                return false;
+            numbers.Add(number);
+        }
+        return numbers.Count > 0;
+    }
 
     public override string ToString() => $"#{Id} [{Topic}] {Text}";
 }
