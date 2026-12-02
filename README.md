@@ -39,3 +39,6 @@
 | Підсумок | SessionSummary | QuizSummary |
 | Різновид 4 (ЛР 8) | TrueFalseCard | TrueFalseQuestion |
 - ЛР 4: інтерфейси `IQuestionStorage` та `IQuestionOrder`, ядро `QuizSession`, які не залежать від консолі.
+# Kuzminchuk.SubjectQuiz.Core
+
+Ядро застосунку «Тест із предмета»: запитання трьох видів (одна правильна відповідь, кілька правильних, на відповідність), сховище у форматі JSON, порядок перебору й підсумок.

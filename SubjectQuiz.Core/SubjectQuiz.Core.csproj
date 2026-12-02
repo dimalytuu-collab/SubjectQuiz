@@ -6,4 +6,16 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <PackageId>Kuzminchuk.SubjectQuiz.Core</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Кузьмінчук Дмитро</Authors>
+    <Description>Ядро застосунку «Тест із предмета».</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
 </Project>
