@@ -2,7 +2,7 @@ using SubjectQuiz.Questions;
 
 namespace SubjectQuiz.Storage;
 
-public static class QuestionFactory
+internal static class QuestionFactory
 {
     public static Question? Create(string kind) => kind switch
     {

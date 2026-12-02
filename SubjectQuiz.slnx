@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SubjectQuiz.App/SubjectQuiz.App.csproj" />
+  <Project Path="SubjectQuiz.Core/SubjectQuiz.Core.csproj" />
+</Solution>
